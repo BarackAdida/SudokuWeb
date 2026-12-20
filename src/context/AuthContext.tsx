@@ -1,23 +1,17 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AuthResponse } from '../api/auth';
+import { createContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { AuthResponse, AuthUser } from '../types/auth';
 
-export interface AuthUser {
-  token: string;
-  user_id: number;
-  player_id: string;
-  username: string;
-  has_pro?: boolean;
-  has_killer_access?: boolean;
-}
+export type { AuthUser };
 
-interface AuthContextValue {
+export interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
   login: (data: AuthResponse) => void;
   logout: () => void;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext<AuthContextValue | null>(null);
 const STORAGE_KEY = 'sudoku.auth.user';
 
 function readStored(): AuthUser | null {
@@ -43,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       isAuthenticated: !!user,
-      login: (data) => {
+      login: (data) =>
         setUser({
           token: data.token,
           user_id: data.user_id,
@@ -51,18 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           username: data.username,
           has_pro: data.has_pro,
           has_killer_access: data.has_killer_access,
-        });
-      },
+        }),
       logout: () => setUser(null),
     }),
     [user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>.');
-  return ctx;
 }

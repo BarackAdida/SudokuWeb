@@ -1,15 +1,10 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
+import type { AuthResponse } from '../types/auth';
 
-export interface AuthResponse {
-  message: string;
-  token: string;
-  user_id: number;
-  player_id: string;
-  username: string;
-  guest_claim?: unknown;
-  has_pro?: boolean;
-  has_killer_access?: boolean;
-}
+export type { AuthResponse };
+
+const API_BASE = (
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api'
+).replace(/\/$/, '');
 
 export interface LoginStep1Response {
   requires_2fa: true;
@@ -44,7 +39,9 @@ function flattenErrors(data: Record<string, unknown>): string | null {
     if (Array.isArray(value)) {
       parts.push(`${prettyKey(key)}: ${value.join(' ')}`);
     } else if (typeof value === 'string') {
-      parts.push(key === 'error' || key === 'detail' ? value : `${prettyKey(key)}: ${value}`);
+      parts.push(
+        key === 'error' || key === 'detail' ? value : `${prettyKey(key)}: ${value}`,
+      );
     }
   }
   return parts.length ? parts.join('. ') : null;

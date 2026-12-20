@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { authApi, ApiError } from '../api/auth';
-import Alert from './Alert';
-import FormField from './FormField';
+import { authApi, ApiError } from '../../api/auth';             
+import Alert from '../ui/Alert';                                
+import FormField from '../ui/FormField';                       
 import { GoogleLogin } from '@react-oauth/google';
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../../hooks/useAuth';           
 
 interface Props {
   googleEnabled: boolean;
