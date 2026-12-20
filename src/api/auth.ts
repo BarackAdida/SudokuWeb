@@ -86,26 +86,26 @@ export const authApi = {
     email: string;
     password1: string;
     password2: string;
-  }) => postJson<RegisterResponse>('/authentication/register/', payload),
+  }) => postJson<RegisterResponse>('/register/', payload),
 
   verifyEmail: (payload: { email: string; code: string }) =>
-    postJson<AuthResponse>('/authentication/verify-email/', payload),
+    postJson<AuthResponse>('/verify-email/', payload),
 
   login: (payload: { identifier: string; password: string }) =>
-    postJson<LoginStep1Response>('/authentication/login/', payload),
+    postJson<LoginStep1Response>('/login/', payload),
 
   loginVerify: (payload: { email: string; code: string }) =>
-    postJson<AuthResponse>('/authentication/login-verify/', payload),
+    postJson<AuthResponse>('/login-verify/', payload),
 
   google: (payload: { id_token: string }) =>
-    postJson<AuthResponse>('/authentication/google/', payload),
+    postJson<AuthResponse>('/google/', payload),
 
   forgotPassword: (payload: { email: string }) =>
     postJson<{ message: string; email_delivery?: string }>(
-      '/authentication/forgot-password/',
+      '/forgot-password/',
       payload,
     ),
 
   resetPassword: (payload: { email: string; code: string; new_password: string }) =>
-    postJson<{ message: string }>('/authentication/reset-password/', payload),
+    postJson<{ message: string }>('/reset-password/', payload),
 };

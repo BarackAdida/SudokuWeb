@@ -1,21 +1,50 @@
-import { useState } from 'react';
-import { useAuth } from '../hooks/useAuth';         
+import { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
 import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import VerifyForm from '../components/auth/VerifyForm';
 import ForgotPasswordForm from '../components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '../components/auth/ResetPasswordForm';
-import Dashboard from './DashboardPage';                      
+import Dashboard from './DashboardPage';
 
 type Screen = 'login' | 'signup' | 'verify' | 'forgot' | 'reset';
 
-export default function AuthGate({ googleEnabled }: { googleEnabled: boolean }) {
+function initialScreenFromPath(): Screen {
+  const path = window.location.pathname;
+  if (path === '/signup') return 'signup';
+  if (path === '/reset-password' || path === '/forgot-password') return 'forgot';
+  return 'login';
+}
+
+export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) {
   const { user, isAuthenticated, logout } = useAuth();
 
-  const [screen, setScreen] = useState<Screen>('login');
+  const [screen, setScreen] = useState<Screen>(initialScreenFromPath);
   const [verifyEmail, setVerifyEmail] = useState('');
   const [verifyMode, setVerifyMode] = useState<'login' | 'register'>('login');
   const [resetEmail, setResetEmail] = useState('');
+
+  useEffect(() => {
+    const onPop = () => setScreen(initialScreenFromPath());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // Update URL to /dashboard once authenticated
+  useEffect(() => {
+    if (
+      isAuthenticated &&
+      window.location.pathname !== '/dashboard' &&
+      window.location.pathname !== '/privacy-policy'
+    ) {
+      window.history.replaceState({}, '', '/dashboard');
+    }
+  }, [isAuthenticated]);
+
+  function navigate(next: Screen, url: string) {
+    setScreen(next);
+    window.history.pushState({}, '', url);
+  }
 
   if (isAuthenticated && user) {
     return <Dashboard user={user} onLogout={logout} />;
@@ -32,10 +61,7 @@ export default function AuthGate({ googleEnabled }: { googleEnabled: boolean }) 
       <div className="auth-container">
         <div className="auth-brand">
           <div className="auth-logo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
-            </svg>
+            <img src="/sudokustack-icon.png" alt="SudokuStack logo" />
           </div>
           <h1>SudokuStack</h1>
           <p>Solve. Compete. Repeat.</p>
@@ -50,8 +76,8 @@ export default function AuthGate({ googleEnabled }: { googleEnabled: boolean }) 
                 setVerifyMode('login');
                 setScreen('verify');
               }}
-              onSwitchToSignup={() => setScreen('signup')}
-              onForgotPassword={() => setScreen('forgot')}
+              onSwitchToSignup={() => navigate('signup', '/signup')}
+              onForgotPassword={() => navigate('forgot', '/reset-password')}
             />
           )}
 
@@ -63,7 +89,7 @@ export default function AuthGate({ googleEnabled }: { googleEnabled: boolean }) 
                 setVerifyMode('register');
                 setScreen('verify');
               }}
-              onSwitchToLogin={() => setScreen('login')}
+              onSwitchToLogin={() => navigate('login', '/login')}
             />
           )}
 
@@ -81,14 +107,14 @@ export default function AuthGate({ googleEnabled }: { googleEnabled: boolean }) 
                 setResetEmail(email);
                 setScreen('reset');
               }}
-              onBack={() => setScreen('login')}
+              onBack={() => navigate('login', '/login')}
             />
           )}
 
           {screen === 'reset' && (
             <ResetPasswordForm
               email={resetEmail}
-              onSuccess={() => setScreen('login')}
+              onSuccess={() => navigate('login', '/login')}
               onBack={() => setScreen('forgot')}
             />
           )}
