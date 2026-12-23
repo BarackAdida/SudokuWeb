@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Footer() {
@@ -10,15 +11,21 @@ export default function Footer() {
 
         <nav className="footer-links" aria-label="Footer navigation">
           {isAuthenticated ? (
-            <a href="/dashboard">Dashboard</a>
+            <Link to="/dashboard">Dashboard</Link>
           ) : (
             <>
-              <a href="/login">Login</a>
-              <a href="/signup">Sign up</a>
-              <a href="/reset-password">Reset password</a>
+              <Link to="/" state={{ screen: 'login' }}>
+                Login
+              </Link>
+              <Link to="/" state={{ screen: 'signup' }}>
+                Sign up
+              </Link>
+              <Link to="/" state={{ screen: 'forgot' }}>
+                Reset password
+              </Link>
             </>
           )}
-          <a href="/privacy-policy">Privacy Policy</a>
+          <Link to="/policy">Privacy Policy</Link>
         </nav>
 
         <p className="footer-note">

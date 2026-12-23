@@ -1,72 +1,72 @@
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
-  const path = typeof window !== 'undefined' ? window.location.pathname : '';
+  const location = useLocation();
+  const navigate = useNavigate();
 
   function handleLogout() {
     logout();
-    window.location.href = '/login';
+    navigate('/');
   }
 
   const initial = user?.username
     ? user.username.charAt(0).toUpperCase()
     : '?';
 
+  const path = location.pathname;
+
   return (
     <aside className="site-nav">
       <div className="nav-inner">
-        {/* Top: Brand + Main Navigation */}
         <div className="nav-top">
-          <a className="nav-brand" href={isAuthenticated ? '/dashboard' : '/login'}>
+          <Link className="nav-brand" to={isAuthenticated ? '/dashboard' : '/'}>
             <span className="nav-brand-mark">S</span>
             <span>Sudoku Stack</span>
-          </a>
+          </Link>
 
           <nav className="nav-links" aria-label="Primary navigation">
             {isAuthenticated ? (
-              <a
-                className={`nav-link nav-link-primary${
-                  path === '/dashboard' ? ' nav-link-active' : ''
-                }`}
-                href="/dashboard"
+              <NavLink
+                to="/dashboard"
+                end
+                className={({ isActive }) =>
+                  `nav-link nav-link-primary${isActive ? ' nav-link-active' : ''}`
+                }
               >
                 Dashboard
-              </a>
+              </NavLink>
             ) : (
               <>
-                <a
-                  className={`nav-link${
-                    path === '/login' || path === '/' ? ' nav-link-active' : ''
-                  }`}
-                  href="/login"
+                <Link
+                  className={`nav-link${path === '/' ? ' nav-link-active' : ''}`}
+                  to="/"
+                  state={{ screen: 'login' }}
                 >
                   Login
-                </a>
+                </Link>
 
-                <a
-                  className={`nav-link nav-link-primary${
-                    path === '/signup' ? ' nav-link-active' : ''
-                  }`}
-                  href="/signup"
+                <Link
+                  className="nav-link nav-link-primary"
+                  to="/"
+                  state={{ screen: 'signup' }}
                 >
                   Sign up
-                </a>
+                </Link>
 
-                <a
-                  className={`nav-link${
-                    path === '/reset-password' ? ' nav-link-active' : ''
-                  }`}
-                  href="/reset-password"
+                <Link
+                  className="nav-link"
+                  to="/"
+                  state={{ screen: 'forgot' }}
                 >
                   Reset password
-                </a>
+                </Link>
               </>
             )}
           </nav>
         </div>
 
-        {/* Bottom: User Profile + Privacy Policy + Logout */}
         <div className="nav-bottom">
           {isAuthenticated && user && (
             <div className="nav-user">
@@ -81,14 +81,14 @@ export default function Navbar() {
           )}
 
           <nav className="nav-links nav-links-bottom" aria-label="Secondary navigation">
-            <a
-              className={`nav-link${
-                path === '/privacy-policy' ? ' nav-link-active' : ''
-              }`}
-              href="/privacy-policy"
+            <NavLink
+              to="/policy"
+              className={({ isActive }) =>
+                `nav-link${isActive ? ' nav-link-active' : ''}`
+              }
             >
               Privacy Policy
-            </a>
+            </NavLink>
 
             {isAuthenticated && (
               <button

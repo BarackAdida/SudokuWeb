@@ -1,54 +1,21 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import VerifyForm from '../components/auth/VerifyForm';
 import ForgotPasswordForm from '../components/auth/ForgotPasswordForm';
 import ResetPasswordForm from '../components/auth/ResetPasswordForm';
-import Dashboard from './DashboardPage';
 
 type Screen = 'login' | 'signup' | 'verify' | 'forgot' | 'reset';
 
-function initialScreenFromPath(): Screen {
-  const path = window.location.pathname;
-  if (path === '/signup') return 'signup';
-  if (path === '/reset-password' || path === '/forgot-password') return 'forgot';
-  return 'login';
-}
-
 export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) {
-  const { user, isAuthenticated, logout } = useAuth();
+  const location = useLocation();
+  const stateScreen = (location.state as { screen?: Screen } | null)?.screen;
 
-  const [screen, setScreen] = useState<Screen>(initialScreenFromPath);
+  const [screen, setScreen] = useState<Screen>(stateScreen ?? 'login');
   const [verifyEmail, setVerifyEmail] = useState('');
   const [verifyMode, setVerifyMode] = useState<'login' | 'register'>('login');
   const [resetEmail, setResetEmail] = useState('');
-
-  useEffect(() => {
-    const onPop = () => setScreen(initialScreenFromPath());
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
-
-  // Update URL to /dashboard once authenticated
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      window.location.pathname !== '/dashboard' &&
-      window.location.pathname !== '/privacy-policy'
-    ) {
-      window.history.replaceState({}, '', '/dashboard');
-    }
-  }, [isAuthenticated]);
-
-  function navigate(next: Screen, url: string) {
-    setScreen(next);
-    window.history.pushState({}, '', url);
-  }
-
-  if (isAuthenticated && user) {
-    return <Dashboard user={user} onLogout={logout} />;
-  }
 
   return (
     <div className="auth-page">
@@ -76,8 +43,8 @@ export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) 
                 setVerifyMode('login');
                 setScreen('verify');
               }}
-              onSwitchToSignup={() => navigate('signup', '/signup')}
-              onForgotPassword={() => navigate('forgot', '/reset-password')}
+              onSwitchToSignup={() => setScreen('signup')}
+              onForgotPassword={() => setScreen('forgot')}
             />
           )}
 
@@ -89,7 +56,7 @@ export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) 
                 setVerifyMode('register');
                 setScreen('verify');
               }}
-              onSwitchToLogin={() => navigate('login', '/login')}
+              onSwitchToLogin={() => setScreen('login')}
             />
           )}
 
@@ -107,14 +74,14 @@ export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) 
                 setResetEmail(email);
                 setScreen('reset');
               }}
-              onBack={() => navigate('login', '/login')}
+              onBack={() => setScreen('login')}
             />
           )}
 
           {screen === 'reset' && (
             <ResetPasswordForm
               email={resetEmail}
-              onSuccess={() => navigate('login', '/login')}
+              onSuccess={() => setScreen('login')}
               onBack={() => setScreen('forgot')}
             />
           )}

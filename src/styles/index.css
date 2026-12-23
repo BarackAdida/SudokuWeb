@@ -64,7 +64,6 @@ button {
   width: 100%;
 }
 
-
 /* ---------- Sidebar Navigation ---------- */
 .site-nav {
   grid-column: 1;
@@ -490,55 +489,6 @@ button {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* ---------- Dashboard ---------- */
-.dashboard {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2.5rem 1.25rem;
-}
-
-.dashboard-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  width: 100%;
-  max-width: 460px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-}
-
-.dashboard-card h1 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  margin-bottom: 1.25rem;
-  color: var(--text);
-}
-
-.user-info {
-  display: grid;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.user-info > div {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.65rem 0.85rem;
-  background: var(--surface-muted);
-  border-radius: 8px;
-  font-size: 0.88rem;
-}
-
-.user-info span {
-  color: var(--text-2);
-}
-
-.user-info strong {
-  color: var(--text);
 }
 
 /* ---------- Footer ---------- */
