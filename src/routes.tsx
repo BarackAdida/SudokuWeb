@@ -3,7 +3,7 @@ import type { RouteObject } from 'react-router-dom';
 
 import DashboardLayout from './components/layout/DashboardLayout';
 import PublicLayout from './components/layout/PublicLayout';
-import { AuthGate, RequireAuth } from './components/layout/RouteGuards';
+import { AuthGate, LandingGate, RequireAuth } from './components/layout/RouteGuards';
 import DashboardPage from './pages/DashboardPage';
 import ClassicStatsPage from './pages/ClassicStatsPage';
 import KillerStatsPage from './pages/KillerStatsPage';
@@ -16,7 +16,12 @@ import WalletPage from './pages/WalletPage';
 import Policy from './pages/policy';
 
 export const routes: RouteObject[] = [
-  { path: '/', element: <AuthGate /> },
+  { path: '/', element: <LandingGate /> },
+  { path: '/login', element: <AuthGate initialScreen="login" /> },
+  { path: '/signup', element: <AuthGate initialScreen="signup" /> },
+  { path: '/reset-password', element: <AuthGate initialScreen="forgot" /> },
+  { path: '/forgot-password', element: <AuthGate initialScreen="forgot" /> },
+
   {
     path: '/policy',
     element: (
@@ -26,6 +31,7 @@ export const routes: RouteObject[] = [
     ),
   },
   { path: '/privacy-policy', element: <Navigate to="/policy" replace /> },
+
   {
     path: '/dashboard',
     element: (
@@ -45,5 +51,6 @@ export const routes: RouteObject[] = [
       { path: 'wallet', element: <WalletPage /> },
     ],
   },
+
   { path: '*', element: <Navigate to="/" replace /> },
 ];

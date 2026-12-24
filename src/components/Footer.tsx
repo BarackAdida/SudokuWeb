@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { PLAY_STORE_URL } from '../constants';
 
 export default function Footer() {
   const { isAuthenticated } = useAuth();
@@ -14,17 +15,13 @@ export default function Footer() {
             <Link to="/dashboard">Dashboard</Link>
           ) : (
             <>
-              <Link to="/" state={{ screen: 'login' }}>
-                Login
-              </Link>
-              <Link to="/" state={{ screen: 'signup' }}>
-                Sign up
-              </Link>
-              <Link to="/" state={{ screen: 'forgot' }}>
-                Reset password
-              </Link>
+              <Link to="/login">Login</Link>
+              <Link to="/signup">Sign up</Link>
             </>
           )}
+          <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
+            Google Play
+          </a>
           <Link to="/policy">Privacy Policy</Link>
         </nav>
 

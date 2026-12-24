@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import LoginForm from '../components/auth/LoginForm';
 import SignupForm from '../components/auth/SignupForm';
 import VerifyForm from '../components/auth/VerifyForm';
@@ -8,11 +7,16 @@ import ResetPasswordForm from '../components/auth/ResetPasswordForm';
 
 type Screen = 'login' | 'signup' | 'verify' | 'forgot' | 'reset';
 
-export default function AuthPage({ googleEnabled }: { googleEnabled: boolean }) {
-  const location = useLocation();
-  const stateScreen = (location.state as { screen?: Screen } | null)?.screen;
+interface AuthPageProps {
+  googleEnabled: boolean;
+  initialScreen?: Screen;
+}
 
-  const [screen, setScreen] = useState<Screen>(stateScreen ?? 'login');
+export default function AuthPage({
+  googleEnabled,
+  initialScreen = 'login',
+}: AuthPageProps) {
+  const [screen, setScreen] = useState<Screen>(initialScreen);
   const [verifyEmail, setVerifyEmail] = useState('');
   const [verifyMode, setVerifyMode] = useState<'login' | 'register'>('login');
   const [resetEmail, setResetEmail] = useState('');

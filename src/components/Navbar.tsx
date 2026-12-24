@@ -1,11 +1,10 @@
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const location = useLocation();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -13,11 +12,7 @@ export default function Navbar() {
     navigate('/');
   }
 
-  const initial = user?.username
-    ? user.username.charAt(0).toUpperCase()
-    : '?';
-
-  const path = location.pathname;
+  const initial = user?.username ? user.username.charAt(0).toUpperCase() : '?';
 
   return (
     <aside className="site-nav">
@@ -41,29 +36,32 @@ export default function Navbar() {
               </NavLink>
             ) : (
               <>
-                <Link
-                  className={`nav-link${path === '/' ? ' nav-link-active' : ''}`}
-                  to="/"
-                  state={{ screen: 'login' }}
+                <NavLink
+                  to="/login"
+                  className={({ isActive }) =>
+                    `nav-link${isActive ? ' nav-link-active' : ''}`
+                  }
                 >
                   Login
-                </Link>
+                </NavLink>
 
-                <Link
-                  className="nav-link nav-link-primary"
-                  to="/"
-                  state={{ screen: 'signup' }}
+                <NavLink
+                  to="/signup"
+                  className={({ isActive }) =>
+                    `nav-link nav-link-primary${isActive ? ' nav-link-active' : ''}`
+                  }
                 >
                   Sign up
-                </Link>
+                </NavLink>
 
-                <Link
-                  className="nav-link"
-                  to="/"
-                  state={{ screen: 'forgot' }}
+                <NavLink
+                  to="/reset-password"
+                  className={({ isActive }) =>
+                    `nav-link${isActive ? ' nav-link-active' : ''}`
+                  }
                 >
                   Reset password
-                </Link>
+                </NavLink>
               </>
             )}
           </nav>
