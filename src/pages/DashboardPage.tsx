@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Bar,
   BarChart,
@@ -9,19 +11,38 @@ import {
   YAxis,
 } from 'recharts';
 import StatCard from '../components/dashboard/StatCard';
+import RankEmblem from '../components/dashboard/RankEmblem';
 import {
   fetchClassicStats,
   fetchKillerStats,
   fetchStreakStatus,
-  fetchUserRank,
 } from '../api/stats';
-import type { ModeStats, RankSummary, StreakStatus } from '../types/stats';
+import { fetchMyRank } from '../api/achievements';
+import type { ModeStats, StreakStatus } from '../types/stats';
+import type { RankPayload } from '../types/achievements';
+
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = (hex || '').replace('#', '').trim();
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (clean.length === 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  return `rgba(0, 0, 0, ${alpha})`;
+}
 
 export default function DashboardPage() {
   const [classic, setClassic] = useState<ModeStats | null>(null);
   const [killer, setKiller] = useState<ModeStats | null>(null);
   const [streak, setStreak] = useState<StreakStatus | null>(null);
-  const [rank, setRank] = useState<RankSummary | null>(null);
+  const [rank, setRank] = useState<RankPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +52,7 @@ export default function DashboardPage() {
       fetchClassicStats(),
       fetchKillerStats(),
       fetchStreakStatus().catch(() => null),
-      fetchUserRank().catch(() => null),
+      fetchMyRank().catch(() => null),
     ])
       .then(([c, k, s, r]) => {
         if (cancelled) return;
@@ -65,6 +86,15 @@ export default function DashboardPage() {
     difficulty: d.difficulty[0].toUpperCase() + d.difficulty.slice(1),
     best: d.best_score,
   }));
+
+  const heroStyle = rank
+    ? ({
+        '--rank-color': rank.color,
+        '--rank-accent': rank.accent,
+        '--rank-soft': hexToRgba(rank.color, 0.14),
+        '--rank-glow': hexToRgba(rank.color, 0.32),
+      } as CSSProperties)
+    : undefined;
 
   return (
     <div className="dashboard-page">
@@ -140,34 +170,100 @@ export default function DashboardPage() {
       <div className="dashboard-chart-card">
         <h2>Best score by difficulty — Classic</h2>
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={difficultyData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey="difficulty" stroke="var(--text-3)" fontSize={12} />
-            <YAxis stroke="var(--text-3)" fontSize={12} />
-            <Tooltip
-              cursor={{ fill: 'rgba(24, 24, 27, 0.04)' }}
-              contentStyle={{
-                background: '#ffffff',
-                border: '1px solid #e4e4e7',
-                borderRadius: 8,
-                color: '#09090b',
-              }}
-              labelStyle={{ color: '#09090b', fontWeight: 600 }}
+          <BarChart
+            data={difficultyData}
+            margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
+            <XAxis
+              dataKey="difficulty"
+              stroke="var(--d-chart-axis)"
+              fontSize={12}
             />
-            <Bar dataKey="best" fill="var(--btn-bg)" radius={[6, 6, 0, 0]} />
+            <YAxis stroke="var(--d-chart-axis)" fontSize={12} />
+            <Tooltip
+              cursor={{ fill: 'var(--d-hairline)' }}
+              contentStyle={{
+                background: 'var(--d-tooltip-bg)',
+                border: '1px solid var(--d-tooltip-border)',
+                borderRadius: 8,
+                color: 'var(--d-tooltip-text)',
+              }}
+              labelStyle={{
+                color: 'var(--d-tooltip-text)',
+                fontWeight: 600,
+              }}
+            />
+            <Bar
+              dataKey="best"
+              fill="var(--d-chart-primary)"
+              radius={[6, 6, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
       {rank ? (
-        <div className="dashboard-chart-card">
-          <h2>Rank tier</h2>
-          <pre className="dashboard-raw">{JSON.stringify(rank, null, 2)}</pre>
-          <p className="dashboard-muted">
-            Once you confirm the exact shape returned by{' '}
-            <code>/api/rank/</code>, I'll swap this out for a proper
-            badge card.
-          </p>
+        <div className="ach-hero" style={heroStyle}>
+          <div className="rank-hero-main">
+            <div className="rank-hero-emblem-wrap">
+              <RankEmblem
+                tier={rank.tier}
+                color={rank.color}
+                accent={rank.accent}
+                name={rank.full_name}
+                size="xl"
+                spin={rank.tier === 9}
+              />
+            </div>
+
+            <div className="rank-hero-info">
+              <div className="rank-hero-eyebrow">Current Rank</div>
+              <h2 className="rank-hero-title">{rank.full_name}</h2>
+              <p className="rank-hero-desc">{rank.description}</p>
+
+              <div className="rank-hero-points-row">
+                <span>
+                  <strong>{rank.points.toLocaleString()}</strong> /{' '}
+                  {rank.total_points.toLocaleString()} pts
+                </span>
+                <span className="dashboard-muted">
+                  Stage {rank.stage_index + 1} of {rank.total_stages}
+                </span>
+              </div>
+
+              <div className="rank-progress-track">
+                <div
+                  className="rank-progress-fill"
+                  style={{ width: `${rank.progress_pct}%` }}
+                />
+              </div>
+
+              {rank.next_rank ? (
+                <p className="rank-hero-next">
+                  {rank.to_next.toLocaleString()} pts to{' '}
+                  <strong>{rank.next_rank.full_name}</strong>{' '}
+                  <span className="dashboard-muted">
+                    ({rank.next_rank.points_required.toLocaleString()} total)
+                  </span>
+                </p>
+              ) : (
+                <p className="rank-hero-next">
+                  Maximum rank reached — you are the Grid Sovereign.
+                </p>
+              )}
+
+              <div style={{ marginTop: '0.35rem' }}>
+                <Link
+                  to="/dashboard/achievements"
+                  className="dash-btn-sm"
+                  style={{ textDecoration: 'none' }}
+                >
+                  View achievements →
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
     </div>

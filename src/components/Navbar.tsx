@@ -1,8 +1,10 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -81,6 +83,15 @@ export default function Navbar() {
           )}
 
           <nav className="nav-links nav-links-bottom" aria-label="Secondary navigation">
+            <button
+              type="button"
+              className="nav-link nav-button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+            >
+              {theme === 'dark' ? '☀️ Light mode' : '🌙 Dark mode'}
+            </button>
+
             <NavLink
               to="/policy"
               className={({ isActive }) =>
